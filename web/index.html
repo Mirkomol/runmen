@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Runmen · Localhost</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand"><img src="/logo.svg" width="34" alt="" />Runmen</div>
+        <nav></nav>
+        <div class="group">
+          <span id="live" role="status">Ulanmoqda</span>
+          <button id="help" title="Yordam" data-icon="CircleHelp"></button>
+          <button
+            id="quit"
+            title="Runmen’dan chiqish"
+            data-icon="Power"
+          ></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="heading">
+        <div>
+          <h1 id="title">Portlar</h1>
+          <div id="stamp">Mac ma’lumotlari olinmoqda…</div>
+        </div>
+        <div class="group">
+          <button class="btn" id="pause"></button>
+          <button class="btn primary" id="refresh" data-icon="RefreshCw">
+            Yangilash
+          </button>
+        </div>
+      </section>
+      <div id="error" role="alert" hidden></div>
+      <section id="metrics"></section>
+      <section class="panel">
+        <div class="toolbar">
+          <label
+            ><span data-icon="Search"></span
+            ><input
+              type="search"
+              id="query"
+              aria-label="Qidirish"
+              placeholder="Port, jarayon, manzil yoki PID"
+            /><kbd>/</kbd></label
+          >
+          <div class="group filters">
+            <div id="protocol"></div>
+            <select id="scope" aria-label="Manzil turi">
+              <option value="all">Barcha manzillar</option>
+              <option value="local">Faqat localhost</option>
+              <option value="network">Boshqa manzillar</option>
+            </select>
+          </div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="empty" hidden></div>
+        <footer><span id="count"></span><span id="note"></span></footer>
+      </section>
+    </main>
+    <dialog aria-labelledby="dialogTitle"></dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>
