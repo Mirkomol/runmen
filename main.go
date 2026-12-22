@@ -1,10 +1,12 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
 	"embed"
 	"encoding/hex"
 	"encoding/json"
+	"io"
 	"io/fs"
 	"log"
 	"net"
@@ -31,6 +33,14 @@ type app struct {
 	quit        chan struct{}
 }
 
+var assets = func() http.Handler {
+	web, err := fs.Sub(files, "web")
+	if err != nil {
+		panic(err)
+	}
+	return http.FileServer(http.FS(web))
+}()
+
 func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Security-Policy", "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 	w.Header().Set("Referrer-Policy", "no-referrer")
@@ -41,9 +51,8 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch r.URL.Path {
-	case "/", "/app.js", "/style.css", "/icons.svg", "/logo.svg":
-		web, _ := fs.Sub(files, "web")
-		http.FileServer(http.FS(web)).ServeHTTP(w, r)
+	case "/", "/app.js", "/model.js", "/ui.js", "/style.css", "/icons.svg", "/logo.svg":
+		assets.ServeHTTP(w, r)
 		return
 	}
 	if r.Header.Get("Authorization") != "Bearer "+a.token || (r.Method == "POST" && r.Header.Get("Origin") != "http://"+a.host) {
@@ -69,38 +78,69 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	if stop || time.Now().UnixMilli()-a.cached.At > 800 {
-		data, err := scan(a.key)
-		if err != nil {
-			http.Error(w, "Scan failed", 503)
-			return
-		}
-		if read {
-			if a.web == nil {
-				a.web = make(webCache)
-			}
-			a.web.classify(data)
-		}
-		a.cached = data
-	}
 	if stop {
-		defer func() { a.cached = Snapshot{} }()
-		var body struct {
-			ID      string
-			Confirm bool
-		}
-		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body) != nil || !body.Confirm || !terminate(a.cached, body.ID, syscall.Kill) {
-			http.Error(w, "Changed or protected", 409)
-			return
-		}
-		w.WriteHeader(204)
+		a.stop(w, r)
+		return
+	}
+	snapshot, err := a.snapshot(r.Context())
+	if err != nil {
+		http.Error(w, "Scan failed", 503)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(a.cached)
+	json.NewEncoder(w).Encode(snapshot)
 }
+
+// Published snapshots are immutable. Never hold the scan lock during client I/O.
+func (a *app) snapshot(ctx context.Context) (Snapshot, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return Snapshot{}, err
+	}
+	if time.Now().UnixMilli()-a.cached.At <= 800 {
+		return a.cached, nil
+	}
+	data, err := scan(ctx, a.key, true)
+	if err != nil {
+		return Snapshot{}, err
+	}
+	if a.web == nil {
+		a.web = make(webCache)
+	}
+	a.web.classify(data)
+	data.At = time.Now().UnixMilli()
+	a.cached = data
+	return data, nil
+}
+
+func (a *app) stop(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		ID      string
+		Confirm bool
+	}
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024))
+	dec.DisallowUnknownFields()
+	if dec.Decode(&body) != nil || dec.Decode(new(any)) != io.EOF || !body.Confirm || len(body.ID) != 64 {
+		http.Error(w, "Confirmation required", 400)
+		return
+	}
+	a.mu.Lock()
+	snapshot, err := scan(r.Context(), a.key, false)
+	stopped := err == nil && r.Context().Err() == nil && terminate(snapshot, body.ID, syscall.Kill)
+	a.cached = Snapshot{}
+	a.mu.Unlock()
+	if err != nil {
+		http.Error(w, "Scan failed", 503)
+		return
+	}
+	if !stopped {
+		http.Error(w, "Changed or protected", 409)
+		return
+	}
+	w.WriteHeader(204)
+}
+
 func main() {
 	l, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {
@@ -130,7 +170,9 @@ func main() {
 	for {
 		select {
 		case <-a.quit:
-			time.Sleep(200 * time.Millisecond)
+			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+			server.Shutdown(ctx)
+			cancel()
 			return
 		case <-ticker.C:
 			if time.Now().Unix()-a.last.Load() > 600 {

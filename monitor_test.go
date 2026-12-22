@@ -76,3 +76,17 @@ func TestAccess(t *testing.T) {
 		}
 	}
 }
+
+func TestRejectUnconfirmedStop(t *testing.T) {
+	a := app{host: "127.0.0.1:3000", token: "test"}
+	for _, input := range []string{`{}`, `{"Confirm":true}`, `{"Confirm":false,"ID":"invalid"}`, `{"Confirm":true,"PID":3}`, `{"Confirm":true,"ID":"` + strings.Repeat("a", 64) + `"}{}`} {
+		r := httptest.NewRequest("POST", "http://"+a.host+"/stop", strings.NewReader(input))
+		r.Header.Set("Origin", "http://"+a.host)
+		r.Header.Set("Authorization", "Bearer test")
+		w := httptest.NewRecorder()
+		a.ServeHTTP(w, r)
+		if w.Code != 400 {
+			t.Errorf("got status %d for %s", w.Code, input)
+		}
+	}
+}

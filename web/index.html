@@ -6,76 +6,116 @@
     <title>Runmen · Localhost</title>
     <link rel="icon" href="/logo.svg" />
     <link rel="stylesheet" href="/style.css" />
-    <script defer src="/app.js"></script>
+    <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <header>
-      <div class="wrap">
-        <div class="brand"><img src="/logo.svg" width="34" alt="" />Runmen</div>
-        <nav></nav>
+    <aside>
+      <div class="brand"><img src="/logo.svg" alt="" width="38" />Runmen</div>
+      <div class="caption">Kuzatuv</div>
+      <nav aria-label="Kuzatuv"></nav>
+      <div class="options">
+        <div class="caption">Boshqaruv</div>
+        <button
+          id="developer"
+          role="switch"
+          aria-checked="false"
+          data-icon="CodeXml"
+        >
+          Developer Mode<span></span>
+        </button>
+        <button id="settings" data-icon="Settings2">Sozlamalar</button>
+        <button id="help" data-icon="CircleHelp">Yordam</button>
+      </div>
+      <div class="bottom">
+        <div class="device">
+          <span data-icon="Laptop"></span>
+          <div>Shu Mac<small>Runmen 1.2.0</small></div>
+        </div>
+        <button
+          id="quit"
+          aria-label="Runmen’dan chiqish"
+          title="Runmen’dan chiqish"
+          data-icon="Power"
+        ></button>
+      </div>
+    </aside>
+    <main>
+      <header>
         <div class="group">
-          <button
-            id="developer"
-            role="switch"
-            aria-checked="false"
-            title="Barcha portlar va jarayonlarni ko‘rsatish"
-          >
-            Developer Mode<span></span>
-          </button>
-          <span id="live" role="status">Ulanmoqda</span>
-          <button id="help" title="Yordam" data-icon="CircleHelp"></button>
-          <button
-            id="quit"
-            title="Runmen’dan chiqish"
-            data-icon="Power"
+          <span id="live" role="status">Ulanmoqda</span><span id="stamp"></span>
+        </div>
+        <div class="group">
+          <select id="interval" aria-label="Yangilanish oralig‘i">
+            <option value="2">Har 2 soniya</option>
+            <option value="5" selected>Har 5 soniya</option>
+            <option value="15">Har 15 soniya</option>
+            <option value="30">Har 30 soniya</option></select
+          ><button id="pause" title="Pauza"></button
+          ><button
+            id="refresh"
+            title="Yangilash"
+            aria-label="Yangilash"
+            data-icon="RefreshCw"
           ></button>
         </div>
-      </div>
-    </header>
-    <main class="wrap">
-      <section class="heading">
-        <div>
+      </header>
+      <div class="content">
+        <div class="heading">
           <h1 id="title">Localhost</h1>
-          <div id="stamp">Mac ma’lumotlari olinmoqda…</div>
-        </div>
-        <div class="group">
-          <button class="btn" id="pause"></button>
-          <button class="btn primary" id="refresh" data-icon="RefreshCw">
-            Yangilash
-          </button>
-        </div>
-      </section>
-      <div id="error" role="alert" hidden></div>
-      <section id="metrics"></section>
-      <section class="panel">
-        <div class="toolbar">
-          <label
+          <label class="search"
             ><span data-icon="Search"></span
             ><input
               type="search"
               id="query"
               aria-label="Qidirish"
-              placeholder="Port, jarayon, manzil yoki PID"
-            /><kbd>/</kbd></label
+              placeholder="Port, loyiha yoki PID"
+              autocomplete="off"
+              spellcheck="false"
+            /><kbd>⌘ K</kbd></label
           >
-          <div class="group filters">
-            <div id="protocol"></div>
-            <select id="scope" aria-label="Manzil turi">
-              <option value="all">Barcha manzillar</option>
-              <option value="local">Faqat localhost</option>
-              <option value="network">Boshqa manzillar</option>
-            </select>
+        </div>
+        <div id="error" role="alert" hidden></div>
+        <section id="metrics" aria-label="Ko‘rsatkichlar"></section>
+        <section class="panel">
+          <div class="toolbar">
+            <h2 id="listTitle">Veb-serverlar</h2>
+            <span id="count"></span>
+            <div class="filters group">
+              <div id="protocol"></div>
+              <select id="scope" aria-label="Manzil turi">
+                <option value="all">Barcha manzillar</option>
+                <option value="local">Faqat localhost</option>
+                <option value="network">Boshqa manzillar</option>
+              </select>
+            </div>
           </div>
-        </div>
-        <div class="scroll">
-          <table>
-            <thead></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <div id="empty" hidden></div>
-        <footer><span id="count"></span><span id="note"></span></footer>
-      </section>
+          <div class="scroll">
+            <table aria-labelledby="listTitle">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="empty" hidden></div>
+          <footer>
+            <span id="note"></span>
+            <div id="pager" class="group" hidden>
+              <button
+                id="prev"
+                title="Oldingi sahifa"
+                aria-label="Oldingi sahifa"
+                data-icon="ChevronLeft"
+              ></button
+              ><span id="range"></span
+              ><button
+                id="next"
+                title="Keyingi sahifa"
+                aria-label="Keyingi sahifa"
+                data-icon="ChevronRight"
+              ></button>
+            </div>
+          </footer>
+        </section>
+      </div>
     </main>
     <dialog aria-labelledby="dialogTitle"></dialog>
     <div id="toast" role="status" hidden></div>

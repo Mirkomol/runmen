@@ -178,8 +178,8 @@ func directories(ctx context.Context, list []Process) {
 	}
 }
 
-func scan(key []byte) (Snapshot, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
+func scan(parent context.Context, key []byte, withFolders bool) (Snapshot, error) {
+	ctx, cancel := context.WithTimeout(parent, 6*time.Second)
 	defer cancel()
 	raw, err := command(ctx, "lsof", "-w", "-nP", "-iTCP", "-iUDP", "-FftPnT")
 	if err != nil {
@@ -193,7 +193,9 @@ func scan(key []byte) (Snapshot, error) {
 	if len(list) == 0 {
 		return Snapshot{}, fmt.Errorf("empty ps")
 	}
-	directories(ctx, list)
+	if withFolders {
+		directories(ctx, list)
+	}
 	return Snapshot{list, time.Now().UnixMilli()}, nil
 }
 func terminate(snapshot Snapshot, id string, send func(int, syscall.Signal) error) bool {
