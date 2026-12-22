@@ -1,3 +1,4 @@
+import { addSample, draw, lastSample } from "./resources.js";
 import { state, data, ingest, address, url } from "./model.js";
 import { $, icon, esc, time, memory, metrics, chart, render } from "./ui.js";
 let busy = false,
@@ -137,10 +138,12 @@ function clear() {
 }
 function switchTab(n) {
   if (!state.developer && n === 1) return;
+  const changed = (n === 3) !== (state.tab === 3);
   const tabs = [
     state.developer ? ["Network", "Portlar"] : ["Globe", "Localhost"],
     ["Layers", "Jarayonlar"],
     ["History", "Portlar tarixi"],
+    ["Activity", "Resurslar"],
   ];
   Object.assign(state, {
     tab: n,
@@ -156,6 +159,18 @@ function switchTab(n) {
     .join("");
   $("#title").textContent = tabs[n][1];
   document.title = "Runmen · " + tabs[n][1];
+  for (const selector of [".search", "#metrics", ".panel"])
+    $(selector).hidden = n === 3;
+  $("#resources").hidden = n !== 3;
+  if (changed) {
+    $("#error").hidden = true;
+    status();
+    if (!paused) refresh();
+  }
+  if (n === 3) {
+    draw();
+    return;
+  }
   $("#listTitle").textContent = [
     state.developer ? "Band portlar" : "Veb-serverlar",
     "Faol jarayonlar",
@@ -292,20 +307,41 @@ function status() {
   const failed = !$("#error").hidden;
   $("#live").className = paused || failed ? "idle" : "";
   $("#live").textContent = failed ? "Uzildi" : paused ? "Pauzada" : "Jonli";
-  $("#stamp").textContent = data.updated
-    ? "Yangilandi · " + time(data.updated)
-    : "Ulanmoqda…";
+  const stamp = state.tab === 3 ? lastSample() : data.updated;
+  $("#stamp").textContent = stamp
+    ? "Yangilandi · " + time(stamp)
+    : paused
+      ? "Pauzada"
+      : "Ulanmoqda…";
   $("#pause").title = paused ? "Davom etish" : "Pauza";
   $("#pause").setAttribute("aria-label", $("#pause").title);
   $("#pause").innerHTML = icon(paused ? "Play" : "Pause");
 }
 async function refresh() {
   if (busy || closed) return;
+  const observing = state.tab === 3;
   busy = true;
   $("#refresh").classList.add("spin");
   try {
-    const snapshot = await api("snapshot");
+    const snapshot = await api(observing ? "resources" : "snapshot");
     if (closed) return;
+    if (observing !== (state.tab === 3)) return;
+    if (observing) {
+      addSample(snapshot, +$("#interval").value);
+      $("#error").hidden = true;
+      if (snapshot.CPU == null && snapshot.AppCPU == null)
+        setTimeout(() => {
+          if (
+            !closed &&
+            !paused &&
+            !document.hidden &&
+            state.tab === 3 &&
+            !dialog.open
+          )
+            refresh();
+        }, 1100);
+      return;
+    }
     ingest(snapshot);
     $("#error").hidden = true;
     metrics();
@@ -321,6 +357,8 @@ async function refresh() {
     if (!closed) {
       status();
       $("#refresh").classList.remove("spin");
+      if (observing !== (state.tab === 3) && !paused && !document.hidden)
+        refresh();
     }
   }
 }
@@ -349,6 +387,7 @@ document.onkeydown = (e) => {
     ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")
   ) {
     e.preventDefault();
+    if (state.tab === 3) switchTab(0);
     $("#query").select();
     $("#query").focus();
   } else if (

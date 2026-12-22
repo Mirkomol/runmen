@@ -24,6 +24,7 @@ import (
 var files embed.FS
 
 type app struct {
+	resources   resources
 	host, token string
 	key         []byte
 	last        atomic.Int64
@@ -51,7 +52,7 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch r.URL.Path {
-	case "/", "/app.js", "/model.js", "/ui.js", "/style.css", "/icons.svg", "/logo.svg":
+	case "/", "/app.js", "/model.js", "/ui.js", "/resources.js", "/style.css", "/icons.svg", "/logo.svg":
 		assets.ServeHTTP(w, r)
 		return
 	}
@@ -60,6 +61,11 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.last.Store(time.Now().Unix())
+	if r.Method == "GET" && r.URL.Path == "/resources" {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(a.resources.read())
+		return
+	}
 	if r.URL.Path == "/heartbeat" {
 		w.WriteHeader(204)
 		return

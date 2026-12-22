@@ -7,6 +7,7 @@ for arch in arm64 amd64; do
   cp Info.plist "$root/"
   cp Runmen.icns "$root/Resources/"
   cp LICENSE-lucide "$root/Resources/"
+  cp LICENSE-purego "$root/Resources/"
   GOOS=darwin GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "$root/MacOS/Runmen" .
   if [ "$(uname)" = Darwin ]; then
     codesign --force --sign - "dist/$arch/Runmen.app"

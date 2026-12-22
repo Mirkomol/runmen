@@ -16,7 +16,7 @@ for arch in ("amd64", "arm64", "universal"):
         assert archive.testzip() is None
         prefix = "Runmen.app/Contents/"
         assert plistlib.loads(archive.read(prefix + "Info.plist")) == metadata
-        for name in ("Runmen.icns", "LICENSE-lucide"):
+        for name in ("Runmen.icns", "LICENSE-lucide", "LICENSE-purego"):
             assert archive.read(prefix + "Resources/" + name) == (root / name).read_bytes()
         exe = prefix + "MacOS/Runmen"
         assert archive.getinfo(exe).external_attr >> 16 & 0o111

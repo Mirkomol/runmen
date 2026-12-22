@@ -4,15 +4,26 @@
 <p><strong>Mac’da qaysi dastur portni band qilganini toping.</strong><br>
 Find the process behind a localhost port on your Mac.</p>
 
-[![Universal ZIP yuklab olish](https://img.shields.io/badge/Download_for_Mac-Universal_ZIP-6246ed?style=for-the-badge&logo=apple&logoColor=white)](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.2.0/Runmen-universal.zip)
+[![Universal ZIP yuklab olish](https://img.shields.io/badge/Download_for_Mac-Universal_ZIP-6246ed?style=for-the-badge&logo=apple&logoColor=white)](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.3.0/Runmen-universal.zip)
 
-[Apple Silicon](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.2.0/Runmen-arm64.zip) · [Intel](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.2.0/Runmen-amd64.zip) · [Release notes](https://github.com/Mirkomol/runmen/releases/latest) · [English guide](#english)
+[Apple Silicon](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.3.0/Runmen-arm64.zip) · [Intel](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.3.0/Runmen-amd64.zip) · [Release notes](https://github.com/Mirkomol/runmen/releases/latest) · [English guide](#english)
 
 </div>
 
-## Runmen 1.2.0
+## Runmen 1.3.0
 
-**1.2 yangiliklari**
+**Resurslar** bo‘limida CPU, GPU va RAM yukini kuzating. Grafiklar oxirgi 1, 5 yoki 15 daqiqani ko‘rsatadi. 5 soniyalik interval standart, tezroq kuzatish uchun 2 soniyani tanlang.
+
+- **CPU** barcha yadrolarning o‘rtacha bandligi. Birinchi qiymat uchun ikki o‘lchov kerak.
+- **GPU** drayver ko‘rsatgan bandlik. Bir nechta grafik protsessor bo‘lsa, eng yuqori qiymat chiqadi. Ma’lumot berilmasa, chiziq o‘rnida izoh ko‘rsatiladi.
+- **RAM** band xotiraning taxminiy ulushi va hajmi. macOS Activity Monitor bilan kichik farqlar bo‘lishi mumkin.
+- **Runmen sarfi** xizmatning bir yadroga nisbatan CPU sarfi va rezident xotirasi. Brauzer xarajati alohida.
+
+Resurslar oynasida portlar kuzatuvi to‘xtaydi. Bu vaqtdagi qisqa port o‘zgarishlari tarixga tushmasligi mumkin. Boshqa bo‘limlar ochilganda resurslarni o‘lchash to‘xtaydi. Grafiklar sahifa xotirasida saqlanadi.
+
+![Resurslar bo‘limining namunaviy grafiklari, sinov ma’lumotlari](docs/resources.png)
+
+**Boshqaruv**
 
 - **Sozlamalar** orqali tizim, yorug‘ yoki tungi ko‘rinishni tanlang. Qidiruv uchun ⌘ K yoki /, yangilash uchun R tugmasini bosing.
 - Jarayon nomi uning papkasi, PID, CPU, xotira va portlarini ochadi. Ko‘rsatkich kartasini bosib oxirgi 40 ta o‘lchov grafigini ko‘ring.
@@ -27,12 +38,12 @@ Find the process behind a localhost port on your Mac.</p>
 
 ## Yuklab olish
 
-**[Universal ZIP](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.2.0/Runmen-universal.zip)** ikkala protsessorni ham qo‘llaydi. Kichikroq fayl uchun quyidagi jadvaldan foydalaning.
+**[Universal ZIP](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.3.0/Runmen-universal.zip)** ikkala protsessorni ham qo‘llaydi. Kichikroq fayl uchun quyidagi jadvaldan foydalaning.
 
 |  → About This Mac | Mos paket |
 | --- | --- |
-| Chip · Apple M seriyasi | [Apple Silicon yuklab olish](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.2.0/Runmen-arm64.zip) |
-| Processor · Intel | [Intel yuklab olish](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.2.0/Runmen-amd64.zip) |
+| Chip · Apple M seriyasi | [Apple Silicon yuklab olish](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.3.0/Runmen-arm64.zip) |
+| Processor · Intel | [Intel yuklab olish](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.3.0/Runmen-amd64.zip) |
 
 <a id="ornatish"></a>
 ## O‘rnatish
@@ -50,11 +61,13 @@ Find the process behind a localhost port on your Mac.</p>
 
 ## English
 
-In 1.2, select a theme under **Sozlamalar**, use ⌘ K to search and click any process name for details. Click a metric to inspect up to 40 samples. Polling pauses while the tab is hidden.
+Open **Resurslar** to see CPU, GPU and RAM charts for 1, 5 or 15 minutes. Unavailable GPU readings are marked explicitly. Port polling pauses on this page. The Runmen cost indicator excludes browser usage.
+
+Select a theme under **Sozlamalar**, use ⌘ K to search and click any process name for details. Click a metric to inspect up to 40 samples. Polling pauses while the tab is hidden.
 
 Runmen starts with detected HTTP and HTTPS servers. Turn on Developer Mode to see all visible processes and ports. Runmen shows listening TCP ports, bound UDP sockets, process IDs, memory, CPU and recent port changes. Search by port, process or project folder. Stopping a process requires confirmation and can close all its connections. The dashboard runs locally in your browser. The interface is in Uzbek.
 
-**[Download Universal for macOS](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.2.0/Runmen-universal.zip)**, unzip it and move Runmen.app into Applications. macOS 13+ recommended. Builds are cross-compiled and have not yet been tested on macOS. They lack Apple Developer ID signing and notarization. Gatekeeper may prevent launch. [Build from source](#build) or see [Apple’s guidance](https://support.apple.com/en-us/102445).
+**[Download Universal for macOS](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.3.0/Runmen-universal.zip)**, unzip it and move Runmen.app into Applications. macOS 13+ recommended. Builds are cross-compiled and have not yet been tested on macOS. They lack Apple Developer ID signing and notarization. Gatekeeper may prevent launch. [Build from source](#build) or see [Apple’s guidance](https://support.apple.com/en-us/102445).
 
 ## Foydalanish
 
@@ -70,6 +83,7 @@ Runmen starts with detected HTTP and HTTPS servers. Turn on Developer Mode to se
 
 Go serveri faqat `127.0.0.1` da tasodifiy port tinglaydi. HTML, CSS, JavaScript va Lucide ikonkalari bajariladigan fayl ichida. Telemetriya va tashqi servislar yo‘q. Runmen o‘z portini ham ko‘rsatadi.
 
+- `resources_darwin.go` Mach va IOKit hisoblagichlarini purego orqali faqat so‘rov vaqtida o‘qiydi. RAM hisobiga ichki, simlangan (wired) va siqilgan sahifalar kiradi, bo‘shatilishi mumkin bo‘lgan sahifalar ayriladi. GPU uchun IOAccelerator drayverining Device Utilization % qiymati ishlatiladi. Administrator huquqi kerak emas. Purego litsenziyasi LICENSE-purego faylida.
 - `webservers.go` foydalanuvchining mahalliy veb-serverga o‘xshash TCP tinglovchilariga loopback orqali qisqa HEAD so‘rovini yuboradi. Redirect kuzatilmaydi. Mahalliy TLS sertifikatiga ishonchni brauzer mustaqil tekshiradi. Javoblar vaqtincha keshlanadi. Sekin yoki tanilmagan serverlarni Developer Mode orqali toping. Rejim interfeys filtri sifatida ishlaydi.
 - `monitor.go` tizimdagi ps va lsof natijalarini birlashtiradi. TCP LISTEN va lokal portga bog‘langan UDP soketlari hisobga olinadi. macOS huquqlari sabab boshqa foydalanuvchilarning portlari yoki kataloglari ko‘rinmasligi mumkin.
 - `main.go` Host, sessiya tokeni va o‘zgartiruvchi so‘rovlar uchun Origin qiymatini tekshiradi. Ishga tushish havolasini ulashmang. Brauzer sahifasi yoki tokeniga kirgan shaxs sizning huquqlaringiz bilan so‘rov yuborishi mumkin.
