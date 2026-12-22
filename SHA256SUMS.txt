@@ -1,0 +1,3 @@
+6b12afbb3f9f3edddca5513c22c0f5c68a8fa84b67818993935682f421f1a5dd  Runmen-amd64.zip
+08ef1a35afab6d5c2cdecb4e3f9223c3d507c5543bbbed394aa793b9ac42c4b1  Runmen-arm64.zip
+bac6aa9d58f74006bc9da251edfbff3f529eb94f70bd8609319963ac61d756ca  Runmen-universal.zip
