@@ -1,14 +1,41 @@
-# Runmen
+<div align="center">
+<img src="web/logo.svg" width="72" alt="">
+<h1>Runmen</h1>
+<p><strong>Mac’da qaysi dastur portni band qilganini toping.</strong><br>
+Find the process behind a localhost port on your Mac.</p>
 
-Mac’da qaysi jarayon portni band qilganini topish va kerak bo‘lsa uni tasdiq bilan to‘xtatish uchun mahalliy dashboard.
+[![Universal ZIP yuklab olish](https://img.shields.io/badge/Download_for_Mac-Universal_ZIP-6246ed?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Mirkomol/runmen/releases/download/v1.0.0/Runmen-universal.zip)
 
+[Apple Silicon](https://github.com/Mirkomol/runmen/releases/download/v1.0.0/Runmen-arm64.zip) · [Intel](https://github.com/Mirkomol/runmen/releases/download/v1.0.0/Runmen-amd64.zip) · [Release notes](https://github.com/Mirkomol/runmen/releases/latest) · [English guide](#english)
+
+</div>
+
+## Yuklab olish
+
+**[Universal ZIP](https://github.com/Mirkomol/runmen/releases/download/v1.0.0/Runmen-universal.zip)** ikkala protsessorni ham qo‘llaydi. Kichikroq fayl uchun quyidagi jadvaldan foydalaning.
+
+|  → About This Mac | Mos paket |
+| --- | --- |
+| Chip · Apple M seriyasi | [Apple Silicon yuklab olish](https://github.com/Mirkomol/runmen/releases/download/v1.0.0/Runmen-arm64.zip) |
+| Processor · Intel | [Intel yuklab olish](https://github.com/Mirkomol/runmen/releases/download/v1.0.0/Runmen-amd64.zip) |
+
+<a id="ornatish"></a>
 ## O‘rnatish
 
-1. Apple menyusidan **About This Mac** oynasini oching. Apple M seriyasi uchun `Runmen-arm64.zip`, Intel uchun `Runmen-amd64.zip` paketini tanlang.
-2. ZIP arxivini oching. **Runmen.app** faylini **Applications** papkasiga ko‘chiring va ishga tushiring.
-3. Dashboard standart brauzerda ochiladi. Terminal yoki administrator huquqi kerak emas.
+1. Yuqoridagi ZIP havolasini bosing. **Code → Download ZIP** orqali faqat manba kodi yuklanadi.
+2. **Downloads** papkasida arxivni oching va **Runmen.app** faylini **Applications** ichiga ko‘chiring.
+3. Runmen’ni oching. Dashboard standart brauzerda ishga tushadi. Qidiruv uchun `/` tugmasini bosib, masalan, `3000` deb yozing.
 
-Tavsiya etilgan tizim macOS 13 yoki yangiroq. Paketlarda Apple Developer ID imzosi va notarizatsiya yo‘q. Gatekeeper ochishga ruxsat bermasa, manbani tekshirib, quyidagi buyruqlar bilan Mac’da mahalliy nusxa yig‘ishingiz mumkin.
+> [!IMPORTANT]
+> macOS 13 yoki yangiroq versiyasi tavsiya etiladi. Paketlar Linux’da yig‘ilgan. Arxitekturalar tekshirildi, macOS’da ishga tushirish hali sinalmagan. Apple Developer ID imzosi va notarizatsiya yo‘q. Gatekeeper ochishga ruxsat bermasa, [Apple qo‘llanmasi](https://support.apple.com/en-us/102445) bilan tanishing yoki [manbadan yig‘ing](#build).
+
+![Runmen dashboard — sinov muhitidagi TCP va UDP portlari](docs/dashboard.png)
+
+## English
+
+Runmen shows listening TCP ports, bound UDP sockets, process IDs, memory, CPU and recent port changes. Search by port, process or project folder. Stopping a process requires confirmation and can close all its connections. The dashboard runs locally in your browser. The interface is in Uzbek.
+
+**[Download Universal for macOS](https://github.com/Mirkomol/runmen/releases/download/v1.0.0/Runmen-universal.zip)**, unzip it and move Runmen.app into Applications. macOS 13+ recommended. Builds are cross-compiled and have not yet been tested on macOS. They lack Apple Developer ID signing and notarization. Gatekeeper may prevent launch. [Build from source](#build) or see [Apple’s guidance](https://support.apple.com/en-us/102445).
 
 ## Foydalanish
 
@@ -29,9 +56,10 @@ Go serveri faqat `127.0.0.1` da tasodifiy port tinglaydi. HTML, CSS, JavaScript 
 - Har bir to‘xtatishdan avval server PID, UID, ishga tushgan vaqt, dastur nomi va soketlar bo‘yicha imzolangan identifikatorni yangi o‘lchov bilan solishtiradi. Bu PID qayta ishlatilishi xavfini kamaytiradi. Tekshirish va signal atomar emas. Boshqa foydalanuvchilar, root, Runmen va ayrim tizim jarayonlari himoyalangan. SIGKILL ishlatilmaydi.
 - `web/` interfeys, filtrlash, grafiklar, tasdiqlash va sessiya tarixini boshqaradi. Lucide litsenziyasi LICENSE-lucide faylida.
 
+<a id="build"></a>
 ## Manbadan yig‘ish
 
-Go 1.22 yoki yangiroq versiyasi va zip kerak. macOS’da build.sh mahalliy ad hoc imzo uchun codesign ishlatadi.
+Go 1.22 yoki yangiroq versiyasi va zip kerak. Linux’da Universal paket uchun Python 3 ham kerak. macOS’da build.sh mahalliy ad hoc imzo uchun codesign ishlatadi.
 
 ```sh
 git clone https://github.com/Mirkomol/runmen.git
@@ -39,7 +67,7 @@ cd runmen
 go test ./...
 go vet ./...
 ./build.sh
-open "dist/$(go env GOARCH)/Runmen.app"
+open dist/universal/Runmen.app
 ```
 
 Tezkor ishga tushirish uchun `go run .` buyrug‘i yetarli. `RUNMEN_HEADLESS=1 go run .` havolani terminalga chiqaradi. Linux’da sinash uchun lsof va procps kerak.
