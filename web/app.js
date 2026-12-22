@@ -16,6 +16,7 @@ const tabs = [
   ["Layers", "Jarayonlar"],
   ["History", "Portlar tarixi"],
 ];
+let developer = false;
 let tab = 0,
   protocol = "Hammasi",
   paused = false,
@@ -34,9 +35,9 @@ const host = (s) =>
   s.Address.includes(":") ? "[" + s.Address + "]" : s.Address;
 const address = (s) => host(s) + ":" + s.Port;
 const url = (s) =>
-  ([443, 8443].includes(s.Port) ? "https" : "http") +
+  (s.Web || ([443, 8443].includes(s.Port) ? "https" : "http")) +
   "://" +
-  (s.Address === "*"
+  (["*", "0.0.0.0", "::"].includes(s.Address)
     ? s.Family === "IPv6"
       ? "[::1]"
       : "127.0.0.1"
@@ -87,7 +88,15 @@ async function api(path, body) {
 function indexPorts(list) {
   return new Map(
     list.map((row) => [
-      JSON.stringify([row.p.PID, row.p.Start, row.p.Name, row.s]),
+      JSON.stringify([
+        row.p.PID,
+        row.p.Start,
+        row.p.Name,
+        row.s.Address,
+        row.s.Family,
+        row.s.Port,
+        row.s.Protocol,
+      ]),
       row,
     ]),
   );
@@ -111,21 +120,37 @@ function ingest(data) {
   }
   updated = data.At;
   ports = next;
-  samples.push([
-    new Set(ports.map((r) => r.s.Port)).size,
-    new Set(ports.filter((r) => r.s.Local).map((r) => r.s.Port)).size,
-    processes.length,
-  ]);
+  const web = ports.filter((r) => r.s.Web);
+  samples.push({
+    simple: [
+      new Set(web.map((r) => r.s.Port)).size,
+      new Set(web.map((r) => r.p.PID)).size,
+      new Set(web.filter((r) => r.s.Web === "https").map((r) => r.s.Port)).size,
+    ],
+    full: [
+      new Set(ports.map((r) => r.s.Port)).size,
+      new Set(ports.filter((r) => r.s.Local).map((r) => r.s.Port)).size,
+      processes.length,
+    ],
+  });
   if (samples.length > 40) samples.shift();
 }
 function metrics() {
-  $("#metrics").innerHTML = [
-    ["Cable", "Band portlar", "Turli port raqamlari"],
-    ["Radio", "Localhost", "Faqat loopback manzillar"],
-    ["Layers", "Jarayonlar", "Mac’da ko‘rinadigan jami"],
-  ]
+  $("#metrics").innerHTML = (
+    developer
+      ? [
+          ["Cable", "Band portlar", "Turli port raqamlari"],
+          ["Radio", "Localhost", "Faqat loopback manzillar"],
+          ["Layers", "Jarayonlar", "Mac’da ko‘rinadigan jami"],
+        ]
+      : [
+          ["Globe", "Veb-portlar", "HTTP va HTTPS"],
+          ["Layers", "Jarayonlar", "Veb-serverlar"],
+          ["Lock", "HTTPS", "TLS ishlatadigan portlar"],
+        ]
+  )
     .map(([img, name, desc], i) => {
-      const vals = samples.map((v) => v[i]);
+      const vals = samples.map((v) => (developer ? v.full : v.simple)[i]);
       const lo = Math.min(...vals) - 1,
         hi = Math.max(...vals) + 1;
       const points = vals.map((v, k) => [
@@ -202,7 +227,9 @@ function processCell(p) {
 function render() {
   const q = $("#query").value.toLowerCase().trim(),
     scope = $("#scope").value;
-  const source = [ports, processes.map((p) => ({ p })), events][tab];
+  const source = developer
+    ? [ports, processes.map((p) => ({ p })), events][tab]
+    : (tab === 2 ? events : ports).filter(({ s }) => s.Web);
   const rows = source.filter(({ p, s, state }) => {
     if (s && protocol !== "Hammasi" && s.Protocol !== protocol) return false;
     if (s && scope !== "all" && s.Local !== (scope === "local")) return false;
@@ -213,6 +240,8 @@ function render() {
       state,
       ...(s ? [s] : p.Sockets || []).flatMap((x) => [
         address(x),
+        x.Web ? url(x) : "",
+        x.Web ? "localhost" : "",
         x.Protocol,
         x.Local ? "localhost" : "",
         x.Family,
@@ -226,8 +255,8 @@ function render() {
     name: p.Name,
     pid: p.PID,
     port: s?.Port,
-    protocol: s?.Protocol,
-    host: s?.Address,
+    protocol: !developer ? s?.Web : s?.Protocol,
+    host: s?.Web && !developer ? url(s) : s?.Address,
     cpu: p.CPU,
     ram: p.KB,
     at,
@@ -311,7 +340,11 @@ function render() {
         cells.port = '<code class="port">:' + s.Port + "</code>";
         cells.host =
           "<code>" +
-          esc(s.Address === "*" ? "* · " + s.Family : s.Address) +
+          esc(
+            ["*", "0.0.0.0", "::"].includes(s.Address)
+              ? "* · " + s.Family
+              : s.Address,
+          ) +
           "</code>" +
           (s.Local ? "<small>localhost</small>" : "");
         cells.protocol =
@@ -319,6 +352,15 @@ function render() {
           (s.Protocol === "TCP" ? "blue" : "purple") +
           '">' +
           s.Protocol +
+          "</span>";
+      }
+      if (s && !developer) {
+        cells.host = "<code>" + esc(url(s)) + "</code>";
+        cells.protocol =
+          '<span class="badge ' +
+          (s.Web === "https" ? "green" : "blue") +
+          '">' +
+          esc(s.Web.toUpperCase()) +
           "</span>";
       }
       cells[""] =
@@ -367,7 +409,9 @@ function render() {
     " ta " +
     ["soket", "jarayon", "hodisa"][tab];
   $("#note").textContent = [
-    "TCP LISTEN va band UDP · * barcha interfeyslar",
+    developer
+      ? "TCP LISTEN va band UDP · * barcha interfeyslar"
+      : "HTTP yoki HTTPS orqali javob bergan mahalliy serverlar",
     "CPU bir nechta yadroda 100% dan oshishi mumkin",
     "Shu sessiyadagi so‘nggi 500 hodisa",
   ][tab];
@@ -378,28 +422,33 @@ function render() {
       ? "Mos natija topilmadi"
       : tab === 2
         ? "Port ochilsa yoki yopilsa, shu yerda ko‘rinadi."
-        : "Band port topilmadi";
+        : developer
+          ? "Band port topilmadi"
+          : "Mahalliy veb-server topilmadi. Barcha portlar uchun Developer Mode’ni yoqing.";
 }
 function switchTab(n) {
+  if (!developer && n === 1) return;
+  tabs[0] = developer ? ["Network", "Portlar"] : ["Globe", "Localhost"];
   tab = n;
   sort = ["port", "ram", "at"][n];
   direction = n === 0 ? 1 : -1;
   $("nav").innerHTML = tabs
-    .map(
-      ([img, label], i) =>
-        '<button data-tab="' +
-        i +
-        '" aria-pressed="' +
-        (i === tab) +
-        '">' +
-        icon(img) +
-        label +
-        "</button>",
+    .map(([img, label], i) =>
+      !developer && i === 1
+        ? ""
+        : '<button data-tab="' +
+          i +
+          '" aria-pressed="' +
+          (i === tab) +
+          '">' +
+          icon(img) +
+          label +
+          "</button>",
     )
     .join("");
   $("#title").textContent = tabs[n][1];
   $("#query").value = "";
-  $(".filters").hidden = n === 1;
+  $(".filters").hidden = !developer || n === 1;
   render();
 }
 function filters() {
@@ -499,10 +548,22 @@ function confirmStop(p) {
     },
   );
 }
+$("#developer").onclick = () => {
+  developer = !developer;
+  $("#developer").setAttribute("aria-checked", String(developer));
+  $("#developer").title = developer
+    ? "Faqat mahalliy veb-serverlarni ko‘rsatish"
+    : "Barcha portlar va jarayonlarni ko‘rsatish";
+  protocol = "Hammasi";
+  $("#scope").value = "all";
+  switchTab(0);
+  filters();
+  metrics();
+};
 $("#help").onclick = () =>
   modal(
     "Runmen haqida",
-    "<p>Localhost faqat shu Mac’dan ochiladi. * barcha interfeyslarni bildiradi. Tashqaridan ulanish imkoniyati xavfsizlik devoriga ham bog‘liq.</p><p>↗ TCP manzilini HTTP orqali ochadi (443 va 8443 uchun HTTPS). Hamma portlarda veb-sahifa mavjud emas.</p><p>macOS ayrim soketlarni yashirishi mumkin. Qulf belgisi himoyalangan jarayonni bildiradi. SIGTERM so‘rovini dastur rad qilishi mumkin.</p><p>Ma’lumotlar Mac’da qoladi. Brauzer yopilgach, Runmen taxminan 10 daqiqada o‘chadi.</p>",
+    "<p>Localhost bo‘limi mahalliy HTTP va HTTPS serverlarini ko‘rsatadi. Runmen ularni HEAD so‘rovi bilan tekshiradi. Developer Mode barcha ko‘rinadigan portlar va jarayonlarni chiqaradi. * barcha interfeyslarni bildiradi. Tashqaridan ulanish imkoniyati xavfsizlik devoriga ham bog‘liq.</p><p>↗ aniqlangan protokol bilan ochadi. Noma’lum TCP portlari uchun HTTP, 443 va 8443 uchun HTTPS tanlanadi. Hamma portlarda veb-sahifa mavjud emas.</p><p>macOS ayrim soketlarni yashirishi mumkin. Qulf belgisi himoyalangan jarayonni bildiradi. SIGTERM so‘rovini dastur rad qilishi mumkin.</p><p>Ma’lumotlar Mac’da qoladi. Brauzer yopilgach, Runmen taxminan 10 daqiqada o‘chadi.</p>",
   );
 $("#quit").onclick = () =>
   modal(

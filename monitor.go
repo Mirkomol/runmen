@@ -19,11 +19,13 @@ import (
 )
 
 type Socket struct {
+	Web                       string
 	Protocol, Address, Family string
 	Port                      int
 	Local                     bool
 }
 type Process struct {
+	Project         bool `json:"-"`
 	PID, UID        int
 	Name, Start, ID string
 	CPU             float64
@@ -141,7 +143,7 @@ func processes(raw string, ports map[int][]Socket, key []byte) []Process {
 		case "Finder", "Dock", "WindowServer", "loginwindow", "launchd", "SystemUIServer", "kernel_task", "Runmen":
 			safe = false
 		}
-		list = append(list, Process{pid, uid, name, start, hex.EncodeToString(mac.Sum(nil)), cpu, kb, "", ports[pid], safe})
+		list = append(list, Process{PID: pid, UID: uid, Name: name, Start: start, ID: hex.EncodeToString(mac.Sum(nil)), CPU: cpu, KB: kb, Sockets: ports[pid], CanStop: safe, Project: safe && !strings.Contains(path, ".app/")})
 	}
 	return list
 }

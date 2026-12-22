@@ -4,20 +4,28 @@
 <p><strong>Mac’da qaysi dastur portni band qilganini toping.</strong><br>
 Find the process behind a localhost port on your Mac.</p>
 
-[![Universal ZIP yuklab olish](https://img.shields.io/badge/Download_for_Mac-Universal_ZIP-6246ed?style=for-the-badge&logo=apple&logoColor=white)](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.0.0/Runmen-universal.zip)
+[![Universal ZIP yuklab olish](https://img.shields.io/badge/Download_for_Mac-Universal_ZIP-6246ed?style=for-the-badge&logo=apple&logoColor=white)](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.1.0/Runmen-universal.zip)
 
-[Apple Silicon](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.0.0/Runmen-arm64.zip) · [Intel](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.0.0/Runmen-amd64.zip) · [Release notes](https://github.com/Mirkomol/runmen/releases/latest) · [English guide](#english)
+[Apple Silicon](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.1.0/Runmen-arm64.zip) · [Intel](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.1.0/Runmen-amd64.zip) · [Release notes](https://github.com/Mirkomol/runmen/releases/latest) · [English guide](#english)
 
 </div>
 
+## Runmen 1.1.0
+
+**Localhost** — Runmen ochilganda faqat HTTP yoki HTTPS orqali javob bergan mahalliy veb-serverlar chiqadi. Manzilni nusxalash yoki brauzerda ochish mumkin.
+
+**Developer Mode** — yuqori o‘ngdagi tugmani yoqing. Barcha ko‘rinadigan TCP va UDP portlari ochiladi. **Jarayonlar** bo‘limida Claude, WeChat va boshqa ishlayotgan dasturlarni porti bo‘lmasa ham topishingiz mumkin. Sahifa qayta yuklanganda oddiy rejimga qaytadi.
+
+**1.0 dan yangilash** — eski Runmen oynasidagi chiqish tugmasini bosing. Yangi ZIP faylni ochib, Applications ichidagi Runmen.app o‘rniga ko‘chiring.
+
 ## Yuklab olish
 
-**[Universal ZIP](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.0.0/Runmen-universal.zip)** ikkala protsessorni ham qo‘llaydi. Kichikroq fayl uchun quyidagi jadvaldan foydalaning.
+**[Universal ZIP](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.1.0/Runmen-universal.zip)** ikkala protsessorni ham qo‘llaydi. Kichikroq fayl uchun quyidagi jadvaldan foydalaning.
 
 |  → About This Mac | Mos paket |
 | --- | --- |
-| Chip · Apple M seriyasi | [Apple Silicon yuklab olish](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.0.0/Runmen-arm64.zip) |
-| Processor · Intel | [Intel yuklab olish](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.0.0/Runmen-amd64.zip) |
+| Chip · Apple M seriyasi | [Apple Silicon yuklab olish](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.1.0/Runmen-arm64.zip) |
+| Processor · Intel | [Intel yuklab olish](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.1.0/Runmen-amd64.zip) |
 
 <a id="ornatish"></a>
 ## O‘rnatish
@@ -29,19 +37,19 @@ Find the process behind a localhost port on your Mac.</p>
 > [!IMPORTANT]
 > macOS 13 yoki yangiroq versiyasi tavsiya etiladi. Paketlar Linux’da yig‘ilgan. Arxitekturalar tekshirildi, macOS’da ishga tushirish hali sinalmagan. Apple Developer ID imzosi va notarizatsiya yo‘q. Gatekeeper ochishga ruxsat bermasa, [Apple qo‘llanmasi](https://support.apple.com/en-us/102445) bilan tanishing yoki [manbadan yig‘ing](#build).
 
-![Runmen dashboard — sinov muhitidagi TCP va UDP portlari](docs/dashboard.png)
+![Runmen dashboard — Localhost rejimi](docs/dashboard.png)
 
 ## English
 
-Runmen shows listening TCP ports, bound UDP sockets, process IDs, memory, CPU and recent port changes. Search by port, process or project folder. Stopping a process requires confirmation and can close all its connections. The dashboard runs locally in your browser. The interface is in Uzbek.
+Runmen starts with detected HTTP and HTTPS servers. Turn on Developer Mode to see all visible processes and ports. Runmen shows listening TCP ports, bound UDP sockets, process IDs, memory, CPU and recent port changes. Search by port, process or project folder. Stopping a process requires confirmation and can close all its connections. The dashboard runs locally in your browser. The interface is in Uzbek.
 
-**[Download Universal for macOS](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.0.0/Runmen-universal.zip)**, unzip it and move Runmen.app into Applications. macOS 13+ recommended. Builds are cross-compiled and have not yet been tested on macOS. They lack Apple Developer ID signing and notarization. Gatekeeper may prevent launch. [Build from source](#build) or see [Apple’s guidance](https://support.apple.com/en-us/102445).
+**[Download Universal for macOS](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.1.0/Runmen-universal.zip)**, unzip it and move Runmen.app into Applications. macOS 13+ recommended. Builds are cross-compiled and have not yet been tested on macOS. They lack Apple Developer ID signing and notarization. Gatekeeper may prevent launch. [Build from source](#build) or see [Apple’s guidance](https://support.apple.com/en-us/102445).
 
 ## Foydalanish
 
 - **Portlar** jadvalida `/` tugmasi bilan qidiruvga o‘ting. Port, IP, PID, jarayon yoki ish papkasini yozing. TCP va UDP filtrlari yordamida ro‘yxatni qisqartiring.
-- **Localhost** faqat loopback manzillarini bildiradi. `*` barcha interfeyslarga bog‘langan soket. Amaldagi tarmoq ruxsatlari xavfsizlik devoriga ham bog‘liq. Bitta port bir nechta satrda chiqishi mumkin.
-- Nusxalash va ochish tugmalari TCP uchun HTTP manzilini taklif qiladi. 443 va 8443 uchun HTTPS ishlatiladi. Runmen protokolni tekshirish uchun serverlarga avtomatik ulanmaydi.
+- **Faqat localhost** filtri faqat loopback manzillarini bildiradi. `*` barcha interfeyslarga bog‘langan soket. Amaldagi tarmoq ruxsatlari xavfsizlik devoriga ham bog‘liq. Bitta port bir nechta satrda chiqishi mumkin.
+- Nusxalash va ochish tugmalari TCP uchun HTTP manzilini taklif qiladi. 443 va 8443 uchun HTTPS ishlatiladi. Bu taxmin Developer Mode’da protokoli aniqlanmagan manzillarga tegishli. Aniqlangan serverlar uchun haqiqiy HTTP yoki HTTPS sxemasi ishlatiladi.
 - **Jarayonlar** bo‘limida CPU, rezident xotira va portlar ko‘rinadi. Ustun sarlavhasini bosib saralang.
 - Qizil kvadratni bossangiz, PID, boshlanish vaqti, mavjud bo‘lsa ish papkasi va barcha ko‘rinayotgan portlar ko‘rsatiladi. **To‘xtatish** butun jarayonga SIGTERM yuboradi. Dastur signalni e’tiborsiz qoldirishi yoki qayta ishga tushishi mumkin. Port bo‘shaganini jadvalda tekshiring.
 - **Portlar tarixi** oxirgi 500 o‘zgarishni sahifa xotirasida saqlaydi. Har 5 soniyalik ikki o‘lchov orasidagi qisqa hodisalar, pauza va brauzer fon rejimida ayrim o‘zgarishlar ko‘rinmasligi mumkin. Grafiklar oxirgi 40 o‘lchovni ko‘rsatadi.
@@ -51,6 +59,7 @@ Runmen shows listening TCP ports, bound UDP sockets, process IDs, memory, CPU an
 
 Go serveri faqat `127.0.0.1` da tasodifiy port tinglaydi. HTML, CSS, JavaScript va Lucide ikonkalari bajariladigan fayl ichida. Telemetriya va tashqi servislar yo‘q. Runmen o‘z portini ham ko‘rsatadi.
 
+- `webservers.go` foydalanuvchining mahalliy veb-serverga o‘xshash TCP tinglovchilariga loopback orqali qisqa HEAD so‘rovini yuboradi. Redirect kuzatilmaydi. Mahalliy TLS sertifikatiga ishonchni brauzer mustaqil tekshiradi. Javoblar vaqtincha keshlanadi. Sekin yoki tanilmagan serverlarni Developer Mode orqali toping. Rejim interfeys filtri sifatida ishlaydi.
 - `monitor.go` tizimdagi ps va lsof natijalarini birlashtiradi. TCP LISTEN va lokal portga bog‘langan UDP soketlari hisobga olinadi. macOS huquqlari sabab boshqa foydalanuvchilarning portlari yoki kataloglari ko‘rinmasligi mumkin.
 - `main.go` Host, sessiya tokeni va o‘zgartiruvchi so‘rovlar uchun Origin qiymatini tekshiradi. Ishga tushish havolasini ulashmang. Brauzer sahifasi yoki tokeniga kirgan shaxs sizning huquqlaringiz bilan so‘rov yuborishi mumkin.
 - Har bir to‘xtatishdan avval server PID, UID, ishga tushgan vaqt, dastur nomi va soketlar bo‘yicha imzolangan identifikatorni yangi o‘lchov bilan solishtiradi. Bu PID qayta ishlatilishi xavfini kamaytiradi. Tekshirish va signal atomar emas. Boshqa foydalanuvchilar, root, Runmen va ayrim tizim jarayonlari himoyalangan. SIGKILL ishlatilmaydi.

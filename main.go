@@ -27,6 +27,7 @@ type app struct {
 	last        atomic.Int64
 	mu          sync.Mutex
 	cached      Snapshot
+	web         webCache
 	quit        chan struct{}
 }
 
@@ -76,9 +77,16 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Scan failed", 503)
 			return
 		}
+		if read {
+			if a.web == nil {
+				a.web = make(webCache)
+			}
+			a.web.classify(data)
+		}
 		a.cached = data
 	}
 	if stop {
+		defer func() { a.cached = Snapshot{} }()
 		var body struct {
 			ID      string
 			Confirm bool
@@ -87,7 +95,6 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Changed or protected", 409)
 			return
 		}
-		a.cached = Snapshot{}
 		w.WriteHeader(204)
 		return
 	}
