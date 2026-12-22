@@ -4,20 +4,20 @@
 <p><strong>Mac’da qaysi dastur portni band qilganini toping.</strong><br>
 Find the process behind a localhost port on your Mac.</p>
 
-[![Universal ZIP yuklab olish](https://img.shields.io/badge/Download_for_Mac-Universal_ZIP-6246ed?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Mirkomol/runmen/releases/download/v1.0.0/Runmen-universal.zip)
+[![Universal ZIP yuklab olish](https://img.shields.io/badge/Download_for_Mac-Universal_ZIP-6246ed?style=for-the-badge&logo=apple&logoColor=white)](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.0.0/Runmen-universal.zip)
 
-[Apple Silicon](https://github.com/Mirkomol/runmen/releases/download/v1.0.0/Runmen-arm64.zip) · [Intel](https://github.com/Mirkomol/runmen/releases/download/v1.0.0/Runmen-amd64.zip) · [Release notes](https://github.com/Mirkomol/runmen/releases/latest) · [English guide](#english)
+[Apple Silicon](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.0.0/Runmen-arm64.zip) · [Intel](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.0.0/Runmen-amd64.zip) · [Release notes](https://github.com/Mirkomol/runmen/releases/latest) · [English guide](#english)
 
 </div>
 
 ## Yuklab olish
 
-**[Universal ZIP](https://github.com/Mirkomol/runmen/releases/download/v1.0.0/Runmen-universal.zip)** ikkala protsessorni ham qo‘llaydi. Kichikroq fayl uchun quyidagi jadvaldan foydalaning.
+**[Universal ZIP](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.0.0/Runmen-universal.zip)** ikkala protsessorni ham qo‘llaydi. Kichikroq fayl uchun quyidagi jadvaldan foydalaning.
 
 |  → About This Mac | Mos paket |
 | --- | --- |
-| Chip · Apple M seriyasi | [Apple Silicon yuklab olish](https://github.com/Mirkomol/runmen/releases/download/v1.0.0/Runmen-arm64.zip) |
-| Processor · Intel | [Intel yuklab olish](https://github.com/Mirkomol/runmen/releases/download/v1.0.0/Runmen-amd64.zip) |
+| Chip · Apple M seriyasi | [Apple Silicon yuklab olish](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.0.0/Runmen-arm64.zip) |
+| Processor · Intel | [Intel yuklab olish](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.0.0/Runmen-amd64.zip) |
 
 <a id="ornatish"></a>
 ## O‘rnatish
@@ -35,7 +35,7 @@ Find the process behind a localhost port on your Mac.</p>
 
 Runmen shows listening TCP ports, bound UDP sockets, process IDs, memory, CPU and recent port changes. Search by port, process or project folder. Stopping a process requires confirmation and can close all its connections. The dashboard runs locally in your browser. The interface is in Uzbek.
 
-**[Download Universal for macOS](https://github.com/Mirkomol/runmen/releases/download/v1.0.0/Runmen-universal.zip)**, unzip it and move Runmen.app into Applications. macOS 13+ recommended. Builds are cross-compiled and have not yet been tested on macOS. They lack Apple Developer ID signing and notarization. Gatekeeper may prevent launch. [Build from source](#build) or see [Apple’s guidance](https://support.apple.com/en-us/102445).
+**[Download Universal for macOS](https://raw.githubusercontent.com/Mirkomol/runmen/downloads-v1.0.0/Runmen-universal.zip)**, unzip it and move Runmen.app into Applications. macOS 13+ recommended. Builds are cross-compiled and have not yet been tested on macOS. They lack Apple Developer ID signing and notarization. Gatekeeper may prevent launch. [Build from source](#build) or see [Apple’s guidance](https://support.apple.com/en-us/102445).
 
 ## Foydalanish
 
