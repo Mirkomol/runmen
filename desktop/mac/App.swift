@@ -36,6 +36,7 @@ struct MainView: View {
     @AppStorage("page") private var page = Page.overview
     @AppStorage("inspector") private var inspector = false
     @State private var query = ""
+    @State private var keepQuery = false
 
     var body: some View {
         NavigationSplitView {
@@ -59,7 +60,15 @@ struct MainView: View {
                     InspectorView(monitor: monitor).inspectorColumnWidth(min: 250, ideal: 280, max: 380)
                 }
         }
-        .onChange(of: page) { query = "" }
+        // One search field for the whole window. With one per page, AppKit finds two
+        // in the toolbar while pages change and ends the app.
+        .searchable(text: $query, prompt: L("Port, loyiha yoki PID", "Port, project or PID"))
+        .onChange(of: page) { if keepQuery { keepQuery = false } else { query = "" } }
+        .onChange(of: query) {
+            guard page == .resources, !query.isEmpty else { return }
+            keepQuery = true // the charts have nothing to search, so the servers are
+            page = .overview
+        }
         .alert(L("“\(monitor.stopCandidate?.name ?? "")” töxtatilsinmi?", "Stop “\(monitor.stopCandidate?.name ?? "")”?"),
                isPresented: Binding(get: { monitor.stopCandidate != nil }, set: { if !$0 { monitor.stopCandidate = nil } }),
                presenting: monitor.stopCandidate) { proc in
@@ -77,15 +86,13 @@ struct MainView: View {
 
     @ViewBuilder private var detail: some View {
         switch page {
-        case .overview: Overview(monitor: monitor, page: $page, inspector: $inspector, query: query).searchable(text: $query, prompt: prompt)
+        case .overview: Overview(monitor: monitor, page: $page, inspector: $inspector, query: query)
         case .resources: ResourcesPage(monitor: monitor)
-        case .history: HistoryTable(monitor: monitor, inspector: $inspector, query: query).searchable(text: $query, prompt: prompt)
-        case .ports: PortsTable(monitor: monitor, inspector: $inspector, query: query).searchable(text: $query, prompt: prompt)
-        case .processes: ProcessesTable(monitor: monitor, inspector: $inspector, query: query).searchable(text: $query, prompt: prompt)
+        case .history: HistoryTable(monitor: monitor, inspector: $inspector, query: query)
+        case .ports: PortsTable(monitor: monitor, inspector: $inspector, query: query)
+        case .processes: ProcessesTable(monitor: monitor, inspector: $inspector, query: query)
         }
     }
-
-    private var prompt: String { L("Port, loyiha yoki PID", "Port, project or PID") }
 
     @ToolbarContentBuilder private var controls: some ToolbarContent {
         ToolbarItemGroup {
@@ -207,7 +214,6 @@ private struct MenuBarRow: View {
 
 struct SettingsView: View {
     let monitor: Monitor
-    @AppStorage("language") private var language = Language.uz
     @AppStorage("appearance") private var appearance = "auto"
     @AppStorage("interval") private var interval = 5.0
     @AppStorage("menuBar") private var menuBar = true
@@ -217,7 +223,7 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
-                Picker(L("Til", "Language"), selection: $language) { ForEach(Language.allCases) { Text($0.title).tag($0) } }
+                Picker(L("Til", "Language"), selection: Binding(get: { Words.shared.language }, set: { Words.shared.language = $0 })) { ForEach(Language.allCases) { Text($0.title).tag($0) } }
                 Picker(L("Körinish", "Appearance"), selection: $appearance) {
                     Text(L("Tizimdagidek", "System")).tag("auto")
                     Text(L("Yorugʻ", "Light")).tag("light")
@@ -273,6 +279,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_: Notification) {
         NSWindow.allowsAutomaticWindowTabbing = false
         applyAppearance()
+        #if CLICK_TEST
+        clickTest()
+        #endif
     }
 
     // In the menu bar, Runmen goes on keeping the port history.
@@ -286,14 +295,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @main
 struct RunmenApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
-    @AppStorage("language") private var language = Language.uz
     @AppStorage("menuBar") private var menuBar = true
     @AppStorage("page") private var page = Page.overview
     @AppStorage("inspector") private var inspector = false
 
     var body: some Scene {
         Window("Runmen", id: "main") {
-            MainView(monitor: delegate.monitor).id(language).frame(minWidth: 760, minHeight: 480)
+            MainView(monitor: delegate.monitor).frame(minWidth: 760, minHeight: 480)
         }
         .defaultSize(width: 1120, height: 740)
         .commands {
@@ -302,7 +310,7 @@ struct RunmenApp: App {
                 Link(L("Runmen GitHub’da", "Runmen on GitHub"), destination: URL(string: "https://github.com/Mirkomol/runmen")!)
             }
             CommandGroup(after: .textEditing) {
-                Button(L("Qidirish", "Find"), action: focusSearch).keyboardShortcut("f").disabled(page == .resources)
+                Button(L("Qidirish", "Find"), action: focusSearch).keyboardShortcut("f")
             }
             CommandGroup(before: .sidebar) {
                 ForEach(Page.allCases) { item in Button(item.title) { page = item }.keyboardShortcut(item.shortcut) }
@@ -315,14 +323,14 @@ struct RunmenApp: App {
         }
 
         MenuBarExtra(isInserted: $menuBar) {
-            MenuBarView(monitor: delegate.monitor).id(language)
+            MenuBarView(monitor: delegate.monitor)
         } label: {
             Image(systemName: "waveform.path.ecg")
             if !delegate.monitor.servers.isEmpty { Text(verbatim: "\(delegate.monitor.servers.count)") }
         }
         .menuBarExtraStyle(.window)
 
-        Settings { SettingsView(monitor: delegate.monitor).id(language) }
+        Settings { SettingsView(monitor: delegate.monitor) }
     }
 
     // SwiftUI can only focus a search field itself from macOS 15 on.

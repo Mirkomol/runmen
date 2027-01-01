@@ -66,6 +66,7 @@ Testlar:
 ```sh
 go test ./...
 desktop/mac/test.sh
+desktop/mac/click-test.sh   # build.sh dan keyin: sahifalarni tasodifiy bosib chiqadi, ~1 daqiqa
 node --test tests/*.mjs
 ```
 

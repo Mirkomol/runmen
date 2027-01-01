@@ -4,7 +4,7 @@
 set -eu
 cd "$(dirname "$0")/../.."
 
-VERSION=${VERSION:-2.0.0}
+VERSION=${VERSION:-2.0.1}
 ARCHS=${ARCHS:-x86_64 arm64}
 OPTIMISE="-O -wmo"
 if [ -n "${FAST:-}" ]; then

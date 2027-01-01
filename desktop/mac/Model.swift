@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 // MARK: - Words
 
@@ -6,10 +7,19 @@ enum Language: String, CaseIterable, Identifiable {
     case uz, en
     var id: Self { self }
     var title: String { self == .uz ? "Özbekcha" : "English" }
-    static var current: Language { Language(rawValue: UserDefaults.standard.string(forKey: "language") ?? "") ?? .uz }
 }
 
-func L(_ uz: String, _ en: String) -> String { Language.current == .uz ? uz : en }
+/// The chosen language. Every view that shows a word watches it, so a change
+/// updates the words in place and no window has to be made again.
+@Observable
+final class Words {
+    static let shared = Words()
+    var language = Language(rawValue: UserDefaults.standard.string(forKey: "language") ?? "") ?? .uz {
+        didSet { UserDefaults.standard.set(language.rawValue, forKey: "language") }
+    }
+}
+
+func L(_ uz: String, _ en: String) -> String { Words.shared.language == .uz ? uz : en }
 
 // MARK: - What the service reports
 
