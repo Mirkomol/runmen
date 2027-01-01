@@ -6,6 +6,8 @@ import (
 	"embed"
 	"encoding/hex"
 	"encoding/json"
+	"flag"
+	"fmt"
 	"io"
 	"io/fs"
 	"log"
@@ -147,7 +149,20 @@ func (a *app) stop(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(204)
 }
 
+// parentGone reports when r closes. The Mac app holds the other end, so the
+// service cannot outlive it, even after a crash.
+func parentGone(r io.Reader) <-chan struct{} {
+	gone := make(chan struct{})
+	go func() {
+		io.Copy(io.Discard, r)
+		close(gone)
+	}()
+	return gone
+}
+
 func main() {
+	withParent := flag.Bool("with-parent", false, "print the address and run until standard input closes")
+	flag.Parse()
 	l, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {
 		log.Fatal(err)
@@ -165,7 +180,11 @@ func main() {
 		}
 	}()
 	url := "http://" + a.host + "/#" + a.token
-	if runtime.GOOS == "darwin" && os.Getenv("RUNMEN_HEADLESS") == "" {
+	var gone <-chan struct{}
+	if *withParent {
+		fmt.Println(url)
+		gone = parentGone(os.Stdin)
+	} else if runtime.GOOS == "darwin" && os.Getenv("RUNMEN_HEADLESS") == "" {
 		if err := exec.Command("/usr/bin/open", url).Run(); err != nil {
 			log.Fatal(err)
 		}
@@ -175,13 +194,15 @@ func main() {
 	ticker := time.NewTicker(30 * time.Second)
 	for {
 		select {
+		case <-gone:
+			return
 		case <-a.quit:
 			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 			server.Shutdown(ctx)
 			cancel()
 			return
 		case <-ticker.C:
-			if time.Now().Unix()-a.last.Load() > 600 {
+			if !*withParent && time.Now().Unix()-a.last.Load() > 600 {
 				return
 			}
 		}

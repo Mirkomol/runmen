@@ -140,7 +140,7 @@ func processes(raw string, ports map[int][]Socket, key []byte) []Process {
 		fmt.Fprintf(mac, "%d:%d:%s:%s:%v", pid, uid, start, path, ports[pid])
 		safe := uid == os.Getuid() && uid != 0 && pid > 1 && pid != os.Getpid() && pid != os.Getppid() && !strings.HasPrefix(path, "/System/") && !strings.HasPrefix(path, "/usr/libexec/") && !strings.HasPrefix(path, "/sbin/")
 		switch name {
-		case "Finder", "Dock", "WindowServer", "loginwindow", "launchd", "SystemUIServer", "kernel_task", "Runmen":
+		case "Finder", "Dock", "WindowServer", "loginwindow", "launchd", "SystemUIServer", "kernel_task", "Runmen", "runmen":
 			safe = false
 		}
 		list = append(list, Process{PID: pid, UID: uid, Name: name, Start: start, ID: hex.EncodeToString(mac.Sum(nil)), CPU: cpu, KB: kb, Sockets: ports[pid], CanStop: safe, Project: safe && !strings.Contains(path, ".app/")})

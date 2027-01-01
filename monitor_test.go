@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"net/http/httptest"
 	"os"
 	"strings"
@@ -88,5 +89,28 @@ func TestRejectUnconfirmedStop(t *testing.T) {
 		if w.Code != 400 {
 			t.Errorf("got status %d for %s", w.Code, input)
 		}
+	}
+}
+
+func TestOwnServiceIsProtected(t *testing.T) {
+	raw := fmt.Sprintf("1234 %d 0.3 100 Mon Oct  2 12:03:04 2023 /Applications/Runmen.app/Contents/Helpers/runmen", os.Getuid())
+	if processes(raw, nil, []byte("test"))[0].CanStop {
+		t.Fatal("the app's own service can be stopped")
+	}
+}
+
+func TestServiceEndsWithParent(t *testing.T) {
+	r, w := io.Pipe()
+	gone := parentGone(r)
+	select {
+	case <-gone:
+		t.Fatal("ended while the parent was alive")
+	case <-time.After(20 * time.Millisecond):
+	}
+	w.Close()
+	select {
+	case <-gone:
+	case <-time.After(time.Second):
+		t.Fatal("outlived its parent")
 	}
 }
